@@ -1,0 +1,45 @@
+model Library
+
+enum Genre { fiction, history, science }
+
+class Member
+attributes
+  name : String
+  limit : Integer
+operations
+  borrow(count : Integer) : Boolean
+    pre notOverLimit : count <= self.limit
+    post borrowed : self.limit >= 0
+end
+
+-- café: the Buch class keeps the loaned books (non-ASCII comment on purpose)
+/* 🚀 */ class Buch
+attributes
+  title : String
+  genre : Genre
+operations
+  lend()
+statemachines
+  psm shelfLife
+    states
+      created : initial
+      available
+      onLoan
+    transitions
+      created -> available { create }
+      available -> onLoan { lend() }
+  end
+end
+
+association Borrows between
+  Member[*] role borrowers
+  Buch[*] role books
+end
+
+constraints
+
+context Member inv notOverLimit:
+  self.books->select(b | b.genre = Genre::fiction)->size() <= self.limit
+
+context Buch inv titledAndTagged:
+  self.borrowers->forAll(m | self.borrowers->exists(n | n <> m))

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.usemcp</groupId>
+  <artifactId>use-mcp-parent</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>use-tools</name>
+  <description>Parent/aggregator for the USE host library, MCP server, and LSP server</description>
+  <url>https://github.com/useocl/use-tools</url>
+
+  <licenses>
+    <license>
+      <name>GNU General Public License v3.0 or later</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.txt</url>
+    </license>
+  </licenses>
+
+  <modules>
+    <module>use-host</module>
+    <module>java</module>
+    <module>use-lsp</module>
+  </modules>
+
+  <!-- Shared versions and build settings. Child poms do not repeat these:
+       they reference dependencyManagement entries without a <version> and
+       inherit the surefire argLine and plugin versions from pluginManagement. -->
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <mcp.sdk.version>2.1.0</mcp.sdk.version>
+    <junit.jupiter.version>5.10.2</junit.jupiter.version>
+    <!-- Eclipse LSP4J. 0.24.0 is the newest release on Maven Central at the time of writing (used by use-lsp). -->
+    <lsp4j.version>0.24.0</lsp4j.version>
+
+    <!-- USE core 7.5.0 and the six libraries it declares in its own pom -->
+    <use.core.version>7.5.0</use.core.version>
+    <guava.version>33.5.0-jre</guava.version>
+    <antlr.runtime.version>3.5.3</antlr.runtime.version>
+    <jline.version>2.14.6</jline.version>
+    <combinatoricslib.version>2.3</combinatoricslib.version>
+    <vtd.xml.version>2.13.4</vtd.xml.version>
+    <jdt.annotation.version>2.2.600</jdt.annotation.version>
+
+    <!-- Shared surefire argLine: USE needs a headless AWT for rendering -->
+    <surefire.argLine>-Djava.awt.headless=true</surefire.argLine>
+
+    <!-- Plugin versions -->
+    <surefire.plugin.version>3.2.5</surefire.plugin.version>
+    <shade.plugin.version>3.5.2</shade.plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- MCP SDK BOM (imported; used by the java/ server module only) -->
+      <dependency>
+        <groupId>io.modelcontextprotocol.sdk</groupId>
+        <artifactId>mcp-bom</artifactId>
+        <version>${mcp.sdk.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- Reactor modules, so children can depend on them without a version -->
+      <dependency>
+        <groupId>dev.usemcp</groupId>
+        <artifactId>use-host</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
+      <!-- USE core 7.5.0 (GPL-3.0-or-later on main). Not yet on Maven Central (useocl/use#143):
+           installed into the local repository from a USE installation via `mvn install:install-file`
+           (see README.md). The jar is never committed. -->
+      <dependency>
+        <groupId>org.tzi.use</groupId>
+        <artifactId>use-core</artifactId>
+        <version>${use.core.version}</version>
+      </dependency>
+      <!-- use-core's own dependencies, as declared in the META-INF/maven pom inside its jar -->
+      <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>${guava.version}</version></dependency>
+      <dependency><groupId>org.antlr</groupId><artifactId>antlr-runtime</artifactId><version>${antlr.runtime.version}</version></dependency>
+      <dependency><groupId>jline</groupId><artifactId>jline</artifactId><version>${jline.version}</version></dependency>
+      <dependency><groupId>com.googlecode.combinatoricslib</groupId><artifactId>combinatoricslib</artifactId><version>${combinatoricslib.version}</version></dependency>
+      <dependency><groupId>com.ximpleware</groupId><artifactId>vtd-xml</artifactId><version>${vtd.xml.version}</version></dependency>
+      <dependency><groupId>org.eclipse.jdt</groupId><artifactId>org.eclipse.jdt.annotation</artifactId><version>${jdt.annotation.version}</version></dependency>
+
+      <!-- Eclipse LSP4J (used by use-lsp only) -->
+      <dependency><groupId>org.eclipse.lsp4j</groupId><artifactId>org.eclipse.lsp4j</artifactId><version>${lsp4j.version}</version></dependency>
+      <dependency><groupId>org.eclipse.lsp4j</groupId><artifactId>org.eclipse.lsp4j.jsonrpc</artifactId><version>${lsp4j.version}</version></dependency>
+
+      <!-- Test framework -->
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>${junit.jupiter.version}</version>
+        <scope>test</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${surefire.plugin.version}</version>
+          <configuration>
+            <argLine>${surefire.argLine}</argLine>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>${shade.plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

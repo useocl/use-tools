@@ -1,0 +1,32 @@
+model Lib
+
+class Book
+attributes
+  title : String
+  pages : Integer
+  tags : Set(String)
+end
+
+class Author
+attributes
+  name : String
+end
+
+association Writes between
+  Author[1..*] role authors
+  Book[*] role books
+end
+
+constraints
+
+-- shape 1: simple arithmetic, no collection op
+context Book inv positivePages:
+  self.pages > 0
+
+-- shape 2: one collection op (select) with a nested size
+context Author inv hasLongBook:
+  self.books->select(b | b.pages > 100)->size() >= 1
+
+-- shape 3: nested quantifiers (forAll over exists)
+context Author inv everyBookTagged:
+  self.books->forAll(b | b.tags->exists(t | t <> ''))

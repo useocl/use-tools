@@ -1,0 +1,5 @@
+!new Counter('c')
+!c.count := 0
+!c.label := 'x'
+!c.bump()
+check

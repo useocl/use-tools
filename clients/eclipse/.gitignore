@@ -1,0 +1,7 @@
+# Compiled output and scratch from check.sh
+.check-work/
+au.dev.reuse.eclipse/bin/
+
+# Generated TextMate grammars, copied from clients/vscode/syntaxes by
+# sync-syntaxes.sh (not edited here, so not committed).
+au.dev.reuse.eclipse/syntaxes/

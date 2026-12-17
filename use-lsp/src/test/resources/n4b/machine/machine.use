@@ -1,0 +1,31 @@
+-- N4b fixture (authored): a protocol state machine for the probing scenario
+-- and the transition stub. `gone` is only reachable over a guarded transition,
+-- so no certain path drives an object there; `paint` has a parameter.
+model Machine
+
+class Door
+  attributes
+    n : Integer
+  operations
+    open() begin end
+    close() begin end
+    lock() begin end
+    unlock() begin end
+    paint(colour : String) begin end
+  statemachines
+    psm Life
+      states
+        init : initial
+        closed
+        opened
+        locked
+        gone : final
+      transitions
+        init -> closed { create }
+        closed -> opened { open() }
+        opened -> closed { close() }
+        closed -> locked { lock() }
+        locked -> closed { unlock() } -- back
+        locked -> gone { [true] close() }
+    end
+end

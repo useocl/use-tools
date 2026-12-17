@@ -1,0 +1,4 @@
+-- use-model: traffic.use
+!new Light('bad')
+!new Controller('ok')
+!ok.name := 'set'

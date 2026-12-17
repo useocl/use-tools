@@ -1,0 +1,27 @@
+-- Flight protocol state machine fixture for the L3 refusal test (copied in
+-- structure from tests/fixtures/flight-psm.use; authored, no USE shipped
+-- example). One class, one psm `Lifecycle`: start -> planned -> boarding ->
+-- airborne -> landed. Calling depart() from `planned` has no valid transition,
+-- which USE refuses; the refusal text is pinned by UseHostLiveBaselineTest.
+model FlightPsm
+
+class Flight
+  operations
+    board() begin end
+    depart() begin end
+    land() begin end
+  statemachines
+    psm Lifecycle
+      states
+        start : initial
+        planned
+        boarding
+        airborne
+        landed : final
+      transitions
+        start    -> planned  { create }
+        planned  -> boarding { board() }
+        boarding -> airborne { depart() }
+        airborne -> landed   { land() }
+    end
+end

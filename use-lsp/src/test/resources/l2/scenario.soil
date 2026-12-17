@@ -1,0 +1,11 @@
+-- L2 .soil fixture: object creations and control blocks.
+!new Member('alice')
+!new Buch('b1')
+!alice.limit := 3
+!insert (alice, b1) into Borrows
+!for b in alice.books do
+!  b.title := 'set'
+!end
+!if alice.limit > 0 then
+!  alice.name := 'Alice'
+!end

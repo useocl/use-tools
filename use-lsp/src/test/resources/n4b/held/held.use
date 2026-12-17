@@ -1,0 +1,23 @@
+-- N4b fixture (authored): vacuity. After held.soil, `positive` held over a
+-- real object (not vacuous), `premise` has a false premise, `emptyRange`
+-- ranges over an empty collection, `guarded` has an always-false if-guard and
+-- `ghostly` has no instance at all.
+model Held
+
+class Item
+  attributes
+    x : Integer
+    y : Integer
+  constraints
+    inv positive: self.x.oclIsUndefined() or self.x > 0
+    inv premise: (not self.x.oclIsUndefined() and self.x < 0) implies self.y > 0
+    inv emptyRange: Item.allInstances()->select(i | false)->forAll(i | i.y > 0)
+    inv guarded: if not self.x.oclIsUndefined() and self.x < 0 then self.y > 0 else true endif
+end
+
+class Ghost
+  attributes
+    z : Integer
+  constraints
+    inv ghostly: self.z > 0
+end

@@ -1,0 +1,11 @@
+target/
+dist/
+runs/
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+*.class
+*.log
+*.tar.gz
+.DS_Store

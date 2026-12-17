@@ -1,0 +1,9 @@
+model Bank
+
+class Account
+attributes
+  balance : Integer
+end
+
+constraints
+context Account inv nonNeg: self.balance >= 0

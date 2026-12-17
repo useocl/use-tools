@@ -1,0 +1,11 @@
+model Broken
+
+class Animal
+attributes
+  name : String
+end
+
+class Dog < Animal
+attributes
+  tricks Integer
+end

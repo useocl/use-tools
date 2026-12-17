@@ -1,0 +1,42 @@
+model Zoo
+
+class Keeper
+attributes
+  name : String
+  title : String
+end
+
+abstract class Animal
+attributes
+  name : String
+operations
+  describe() : String = name
+end
+
+class Mammal < Animal
+attributes
+  legs : Integer
+end
+
+class Dog < Mammal
+attributes
+  tricks : Integer
+operations
+  fetch(n : Integer) : Integer = tricks + n
+end
+
+class Cat < Mammal
+end
+
+class Bird < Animal
+end
+
+association Keeps between
+  Keeper[1] role keeper
+  Animal[*] role pets
+end
+
+constraints
+context Animal inv animalNamed: self.name <> ''
+context Dog inv dogNamed: self.name <> '' and self.legs >= 0
+context Cat inv catKept: self.keeper.title <> '' and self.describe() <> ''

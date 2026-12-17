@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- Content types for USE models and SOIL scripts. -->
+   <extension point="org.eclipse.core.contenttype.contentTypes">
+      <content-type
+            base-type="org.eclipse.core.runtime.text"
+            file-extensions="use"
+            id="dev.usemcp.reuse.eclipse.use"
+            name="USE model"
+            priority="high">
+      </content-type>
+      <content-type
+            base-type="org.eclipse.core.runtime.text"
+            file-extensions="soil"
+            id="dev.usemcp.reuse.eclipse.soil"
+            name="SOIL script"
+            priority="high">
+      </content-type>
+   </extension>
+
+   <!-- Open both content types in the Generic Editor. -->
+   <extension point="org.eclipse.ui.editors">
+      <editorContentTypeBinding
+            contentTypeId="dev.usemcp.reuse.eclipse.use"
+            editorId="org.eclipse.ui.genericeditor.GenericEditor">
+      </editorContentTypeBinding>
+      <editorContentTypeBinding
+            contentTypeId="dev.usemcp.reuse.eclipse.soil"
+            editorId="org.eclipse.ui.genericeditor.GenericEditor">
+      </editorContentTypeBinding>
+   </extension>
+
+   <!-- TextMate grammars (reused from the VS Code client, see build.properties). -->
+   <extension point="org.eclipse.tm4e.registry.grammars">
+      <grammar
+            scopeName="source.use"
+            path="syntaxes/use.tmLanguage.json">
+      </grammar>
+      <scopeNameContentTypeBinding
+            contentTypeId="dev.usemcp.reuse.eclipse.use"
+            scopeName="source.use">
+      </scopeNameContentTypeBinding>
+      <grammar
+            scopeName="source.soil"
+            path="syntaxes/soil.tmLanguage.json">
+      </grammar>
+      <scopeNameContentTypeBinding
+            contentTypeId="dev.usemcp.reuse.eclipse.soil"
+            scopeName="source.soil">
+      </scopeNameContentTypeBinding>
+   </extension>
+
+   <!-- Bind the USE language server (re-use lsp) to both content types.
+        The <server> element names the stream connection provider class; the
+        <contentTypeMapping> elements are the LSP4E content-type-to-server
+        mappings (one per content type). -->
+   <extension point="org.eclipse.lsp4e.languageServer">
+      <server
+            class="dev.usemcp.reuse.eclipse.ReUseStreamConnectionProvider"
+            id="dev.usemcp.reuse.eclipse.languageServer"
+            label="USE language server"
+            singleton="true">
+      </server>
+      <contentTypeMapping
+            contentType="dev.usemcp.reuse.eclipse.use"
+            id="dev.usemcp.reuse.eclipse.languageServer"
+            languageId="use">
+      </contentTypeMapping>
+      <contentTypeMapping
+            contentType="dev.usemcp.reuse.eclipse.soil"
+            id="dev.usemcp.reuse.eclipse.languageServer"
+            languageId="soil">
+      </contentTypeMapping>
+   </extension>
+</plugin>

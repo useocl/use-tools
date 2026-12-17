@@ -1,0 +1,33 @@
+-- N4 refactoring fixture (authored here, no USE shipped example copied).
+-- Account has a class-embedded invariant and an operation (for the
+-- invariant<->pre/post refactorings); Gate has a protocol state machine
+-- (for the probing-scenario and transition-stub refactorings).
+model Bank
+
+class Account
+  attributes
+    balance : Integer
+  operations
+    deposit(amount : Integer)
+  constraints
+    inv nonNeg: self.balance >= 0
+    -- A vacuously-true rule (empty select): a run never exercises it, so N4
+    -- tags it Unnecessary. It is the worked vacuity case of vacuity.md.
+    inv vacuous: Account.allInstances()->select(x | false)->forAll(x | x.balance > 0)
+end
+
+class Gate
+  operations
+    open() begin end
+    close() begin end
+  statemachines
+    psm Lifecycle
+      states
+        start  : initial
+        closed
+        opened
+      transitions
+        start  -> closed { create }
+        closed -> opened { open() }
+    end
+end

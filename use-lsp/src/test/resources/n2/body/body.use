@@ -1,0 +1,15 @@
+model Body
+
+class Counter
+attributes
+  count : Integer
+  label : String
+operations
+  bump()
+  begin
+    self.count := self.count + 1
+  end
+end
+
+constraints
+context Counter inv positive: self.count >= 0

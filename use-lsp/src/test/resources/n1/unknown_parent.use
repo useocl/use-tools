@@ -1,0 +1,6 @@
+model Orphan
+
+class Child < Nope
+attributes
+  x : Integer
+end

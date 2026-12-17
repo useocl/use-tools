@@ -1,0 +1,26 @@
+-- Flight protocol state machine fixture (SM2).
+-- One class, one psm `Lifecycle` with five states (one initial pseudostate,
+-- three normal states, one final state) and four transitions. Authored from the
+-- syntax in spike-sm/FINDINGS.md section 1; no USE shipped example is copied.
+model FlightPsm
+
+class Flight
+  operations
+    board() begin end
+    depart() begin end
+    land() begin end
+  statemachines
+    psm Lifecycle
+      states
+        start : initial
+        planned
+        boarding
+        airborne
+        landed : final
+      transitions
+        start    -> planned  { create }
+        planned  -> boarding { board() }
+        boarding -> airborne { depart() }
+        airborne -> landed   { land() }
+    end
+end

@@ -1,0 +1,4 @@
+!new Account('a')
+!a.balance := 10
+!new Gate('g')
+!g.open()

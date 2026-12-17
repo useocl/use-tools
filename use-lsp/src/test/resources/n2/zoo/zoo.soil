@@ -1,0 +1,15 @@
+!new Keeper('k1')
+!new Dog('d1')
+!new Cat('c1')
+!k1.name := 'Ann'
+!k1.salary := 10
+!d1.name := 'Rex'
+!d1.tricks := 3
+!d1.diet := #carnivore
+!c1.name := 'Tom'
+!c1.lives := 9
+!insert (k1, d1) into Keeps
+!insert (k1, c1) into Keeps
+?d1.feed(2)
+?k1.pets->collect(p | p.name)
+check

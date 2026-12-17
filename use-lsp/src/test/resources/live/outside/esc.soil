@@ -1,0 +1,3 @@
+-- use-model: ../../../../../../../../tmp/not-in-workspace.use
+!new Item('a')
+!a.n := 5

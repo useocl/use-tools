@@ -1,0 +1,6 @@
+-- use-model: zoo.use
+-- Ünïcode 😀 comment
+!new Keeper('k')
+!k.salary := 5
+!for p in Sequence{1,2} do k.salary := 7; end
+?'Réx😀'.size() + k.salary

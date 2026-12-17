@@ -1,0 +1,51 @@
+model Shop
+
+-- A tiny shop model used by the host tests. Two classes, one association,
+-- three invariants, and two operations carrying pre- and postconditions.
+-- The operations are written so that a test can provoke a precondition
+-- refusal (Account::withdraw on insufficient funds) and confirm the session
+-- stays usable for the next statement.
+
+class Account
+attributes
+  owner   : String
+  balance : Integer
+operations
+  -- withdraw: refused by its precondition when funds are insufficient.
+  withdraw(amount : Integer)
+    begin
+      self.balance := self.balance - amount
+    end
+    pre  positiveAmount : amount > 0
+    pre  sufficientFunds : amount <= self.balance
+    post balanceReduced : self.balance = self.balance@pre - amount
+
+  -- deposit: always allowed for a positive amount.
+  deposit(amount : Integer)
+    begin
+      self.balance := self.balance + amount
+    end
+    pre  positiveAmount : amount > 0
+    post balanceIncreased : self.balance = self.balance@pre + amount
+end
+
+class Order
+attributes
+  total : Integer
+end
+
+association Places between
+  Account[1] role buyer
+  Order[*]   role orders
+end
+
+constraints
+
+context Account inv nonNegativeBalance:
+  self.balance >= 0
+
+context Account inv ownerNamed:
+  self.owner <> '' and not self.owner.oclIsUndefined()
+
+context Order inv positiveTotal:
+  self.total > 0

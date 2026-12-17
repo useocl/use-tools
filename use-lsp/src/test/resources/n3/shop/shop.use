@@ -1,0 +1,45 @@
+model Shop
+
+enum Status { open, closed }
+
+class Item
+attributes
+  price : Integer
+  qty : Integer
+operations
+  total() : Integer = self.price * self.qty
+  discount(p : Integer) : Integer = self.total() - p
+  label() : String = 'item'
+end
+
+class Book < Item
+attributes
+  isbn : String
+operations
+  discount(p : Integer) : Integer = self.total() - p - 1
+end
+
+class Pen < Item
+end
+
+class Order
+attributes
+  amount : Integer
+  status : Status
+operations
+  total() : Integer = self.amount
+  settle() : Integer
+    pre ready: self.total() >= 0
+    post done: result = self.total()
+  bump()
+  begin
+    self.amount := self.amount + self.total()
+  end
+end
+
+constraints
+context Item inv positive: self.total() >= 0
+context Order inv bounded: self.total() < 1000
+context Book inv cheap: self.discount(1) >= 0
+context Order::settle() : Integer
+  post paid: result >= self.total()

@@ -1,0 +1,5 @@
+model Ambig2
+class B
+  attributes
+    m : Integer
+end

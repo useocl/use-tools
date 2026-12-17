@@ -1,0 +1,20 @@
+-- N4b fixture (authored): invariants whose extents a line heuristic got wrong.
+-- `wide` spans lines with a comment line, a blank line and a trailing block
+-- comment; `a` and `b` share one line; `u` sits after a block comment with an
+-- astral character on its line.
+model Moves
+
+class Box
+  attributes
+    w : Integer
+    h : Integer
+    s : String
+  constraints
+    inv wide: self.w > 0 -- width first
+      -- then the height, after a blank line
+
+      and self.h > 0 /* both */
+    inv a: self.w < 100 inv b: self.h < 100
+    /* 😀 é */ inv u: self.s <> 'é😀'
+    inv c: self.w <> 7
+end

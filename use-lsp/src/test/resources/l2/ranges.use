@@ -1,0 +1,27 @@
+model Ranges
+
+class Account
+attributes
+  balance : Integer
+operations
+  withdraw(amount : Integer) : Boolean
+  begin
+    self.balance := self.balance - amount;
+    result := true
+  end
+end -- closing end with trailing text
+
+/* 🛰 */ class Probe
+attributes
+  name : String
+operations
+  go()
+statemachines
+  psm life
+    states
+      s0 : initial
+      s1
+    transitions
+      s0 -> s1 { go() }
+  end
+end

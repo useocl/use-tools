@@ -1,0 +1,43 @@
+-- L4 completion/code-action fixture (authored here, no USE shipped example
+-- copied). Two classes, one enumeration, one protocol state machine on Light,
+-- and two invariants (one per class). Pinned expectations are in the tests.
+model Traffic
+
+enum Colour { red, amber, green }
+
+class Light
+  attributes
+    colour : Colour
+    count : Integer
+  operations
+    switch() begin end
+  statemachines
+    psm Operation
+      states
+        off : initial
+        on
+        broken
+      transitions
+        off -> on { create }
+        on -> broken { switch() }
+    end
+end
+
+class Controller
+  attributes
+    name : String
+    active : Boolean
+end
+
+association Controls between
+  Controller[1] role controller
+  Light[*] role lights
+end
+
+constraints
+
+context Light inv countNonNeg:
+  self.count >= 0
+
+context Controller inv named:
+  self.name <> ''

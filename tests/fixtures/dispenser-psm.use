@@ -1,0 +1,39 @@
+-- Dispenser protocol state machine fixture (SM2), in the style of the USE
+-- manual's coffee dispenser. Authored from the syntax in spike-sm/FINDINGS.md
+-- section 1 and the state-invariant/guard shapes; no USE shipped example is
+-- copied into the repository. The guards use the parameter `i` by name.
+model DispenserPsm
+
+class Dispenser
+  attributes
+    amount : Integer init = 0
+  operations
+    accept(i : Integer)
+    begin
+      self.amount := self.amount + i;
+    end
+    brew()
+    begin
+      self.amount := 0;
+    end
+    reset()
+    begin
+      self.amount := 0;
+    end
+  statemachines
+    psm Usage
+      states
+        startUp : initial
+        noCoins     [amount = 0]
+        hasCoins    [amount > 0 and amount < 100]
+        enoughCoins [amount >= 100]
+      transitions
+        startUp  -> noCoins     { create }
+        noCoins  -> hasCoins    { [i + amount < 100] accept() }
+        noCoins  -> enoughCoins { [i + amount >= 100] accept() }
+        hasCoins -> hasCoins    { [i + amount < 100] accept() }
+        hasCoins -> enoughCoins { [i + amount >= 100] accept() }
+        hasCoins -> noCoins     { reset() }
+        enoughCoins -> noCoins  { brew() }
+    end
+end

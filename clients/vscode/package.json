@@ -1,0 +1,147 @@
+{
+  "name": "re-use-vscode",
+  "displayName": "USE (re-use)",
+  "description": "VS Code client for the USE language server (re-use lsp). Thin client: it only launches the server and registers the .use and .soil file types.",
+  "version": "0.0.1",
+  "publisher": "usemcp",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:use",
+    "onLanguage:soil"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "use",
+        "aliases": [
+          "USE",
+          "use"
+        ],
+        "extensions": [
+          ".use"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "soil",
+        "aliases": [
+          "SOIL",
+          "soil"
+        ],
+        "extensions": [
+          ".soil"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "use",
+        "scopeName": "source.use",
+        "path": "./syntaxes/use.tmLanguage.json"
+      },
+      {
+        "language": "soil",
+        "scopeName": "source.soil",
+        "path": "./syntaxes/soil.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "USE (re-use)",
+      "properties": {
+        "re-use.server.command": {
+          "type": "string",
+          "default": "re-use",
+          "description": "Command used to launch the USE language server. Empty means use $RE_USE_HOME/bin/re-use if set, otherwise 're-use' on the PATH."
+        },
+        "re-use.server.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "lsp"
+          ],
+          "description": "Arguments passed to the server command. The default starts the language server over stdio."
+        },
+        "re-use.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Trace the communication between VS Code and the USE language server."
+        },
+        "re-use.live.onSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run the live invariant check when a .soil script (or an attached .use model) is saved. When false, saving no longer triggers a live run; the use.runScript command still does."
+        },
+        "re-use.live.deadlineMs": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 60000,
+          "default": 5000,
+          "description": "Wall-clock budget, in milliseconds, for a single live run before it is abandoned."
+        },
+        "re-use.analysis.debounceMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "default": 250,
+          "description": "Delay, in milliseconds, before a changed document is re-analysed; a newer change resets the timer."
+        },
+        "re-use.analysis.maxDocumentBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216,
+          "default": 1048576,
+          "description": "Largest document, in bytes, that is analysed; a larger document gets one informational diagnostic and is not analysed."
+        },
+        "re-use.analysis.timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000,
+          "default": 2000,
+          "description": "Time budget, in milliseconds, for analysing one document before it is cancelled and reported once as a hint."
+        },
+        "re-use.observer.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Serve the read-only observer feed on a loopback WebSocket so a display plugin (class diagram, state view, invariant board) can watch model, invariant and state changes without an MCP client. Off by default; when false the server opens no socket and LSP/MCP behaviour is byte-identical to a build without the feed."
+        },
+        "re-use.observer.port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": 0,
+          "description": "TCP port for the observer feed WebSocket, bound to 127.0.0.1 only. 0 means an ephemeral port chosen by the OS; the chosen port is reported once as a window/logMessage. Ignored when observer.enabled is false."
+        },
+        "re-use.observer.maxMessageBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216,
+          "default": 262144,
+          "description": "Largest single WebSocket message, in bytes, the observer feed will send or accept. An inbound frame larger than this closes the offending connection; the host is never blocked by it."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:e2e": "bash e2e/run.sh"
+  }
+}

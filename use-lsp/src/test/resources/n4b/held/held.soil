@@ -1,0 +1,4 @@
+-- use-model: held.use
+!new Item('i1')
+!i1.x := 5
+!i1.y := 1

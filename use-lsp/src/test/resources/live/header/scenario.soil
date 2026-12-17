@@ -1,0 +1,3 @@
+-- use-model: model-a.use
+!new Item('a')
+!a.n := 5

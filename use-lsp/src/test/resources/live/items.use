@@ -1,0 +1,14 @@
+-- Minimal model for the L3 live-diagnostics tests (authored here, no USE
+-- shipped example copied). One class with one integer attribute and one
+-- invariant that an unset attribute violates (USE reports `violated`, not
+-- `undefined`, for an unset Integer against `>= 0`; pinned by
+-- UseHostLiveBaselineTest in use-host).
+model Items
+
+class Item
+  attributes
+    n : Integer
+end
+
+constraints
+  context Item inv nonNeg: self.n >= 0

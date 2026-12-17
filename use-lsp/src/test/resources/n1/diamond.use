@@ -1,0 +1,23 @@
+model Diamond
+
+class Base
+attributes
+  id : Integer
+operations
+  ident() : Integer = id
+end
+
+class Left < Base
+attributes
+  l : Integer
+end
+
+class Right < Base
+attributes
+  r : Integer
+end
+
+class Bottom < Left, Right
+attributes
+  b : Integer
+end

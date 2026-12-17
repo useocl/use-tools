@@ -1,0 +1,9 @@
+-- use-model: shop.use
+!new Book('b1')
+!new Order('o1')
+?b1.total()
+?b1.discount(2)
+!o1.amount := 5
+?o1.total()
+?o1.settle()
+?ghost.total()

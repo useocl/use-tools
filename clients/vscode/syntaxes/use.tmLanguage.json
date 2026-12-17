@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "USE",
+  "scopeName": "source.use",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#keywords" },
+    { "include": "#strings" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-dash.use",
+          "match": "--.*$"
+        },
+        {
+          "name": "comment.block.use",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.use",
+          "match": "\\b(model|class|abstract|association|associationclass|composition|aggregation|between|attributes|operations|constraints|inv|pre|post|init|derive|enum|end|association|role)\\b"
+        },
+        {
+          "name": "keyword.operator.ocl.use",
+          "match": "\\b(and|or|not|implies|xor|if|then|else|endif|let|in|self|context|def)\\b"
+        },
+        {
+          "name": "support.type.use",
+          "match": "\\b(Integer|Real|Boolean|String|Set|Bag|Sequence|OrderedSet|Collection|Tuple)\\b"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.single.use",
+      "begin": "'",
+      "end": "'"
+    }
+  }
+}

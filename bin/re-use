@@ -1,0 +1,206 @@
+#!/bin/sh
+# re-use - one launcher for the USE language server and MCP server.
+#
+# Subcommands:
+#   re-use lsp [--stdio]   start the USE language server over stdio
+#   re-use lsp --print-settings-schema
+#                          print the server's settings JSON Schema and exit 0
+#   re-use mcp             start the USE MCP server over stdio
+#   re-use version         print the re-use version and the embedded USE version
+#   re-use help            print this help
+#
+# For `lsp` and `mcp` nothing but protocol frames is written to stdout;
+# everything else (diagnostics, errors, the banner) goes to stderr.
+#
+# Java: Java 21 or later is required. The java binary is taken from
+# $RE_USE_JAVA, then $JAVA_HOME/bin/java, then `java` on the PATH.
+#
+# Jars are found relative to this script (../lib/use-lsp.jar and
+# ../lib/use-mcp-java.jar) or under $RE_USE_HOME/lib.
+#
+# Exit codes: 0 ok; 2 unknown subcommand; 3 Java missing or too old.
+
+set -eu
+
+# ---- resolve this script's real directory (follow symlinks), spaces-safe ----
+resolve_dir() {
+    # $1: path to this script ($0)
+    script="$1"
+    # Follow a chain of symlinks without relying on GNU readlink -f.
+    while [ -h "$script" ]; do
+        dir=$(cd -P "$(dirname "$script")" >/dev/null 2>&1 && pwd)
+        link=$(readlink "$script")
+        case "$link" in
+            /*) script="$link" ;;
+            *)  script="$dir/$link" ;;
+        esac
+    done
+    cd -P "$(dirname "$script")" >/dev/null 2>&1 && pwd
+}
+
+BIN_DIR=$(resolve_dir "$0")
+# The distribution/install root is the parent of bin/.
+ROOT_DIR=$(cd "$BIN_DIR/.." >/dev/null 2>&1 && pwd)
+
+err() { printf '%s\n' "$*" >&2; }
+
+usage() {
+    cat >&2 <<'EOF'
+re-use - launcher for the USE language server and MCP server
+
+Usage:
+  re-use lsp [--stdio]   start the USE language server (LSP over stdio)
+  re-use lsp --print-settings-schema
+                         print the server's settings JSON Schema and exit 0
+  re-use mcp             start the USE MCP server (MCP over stdio)
+  re-use version         print the re-use version and embedded USE version
+  re-use help            print this help
+
+Environment:
+  RE_USE_JAVA   path to the java binary to use (overrides JAVA_HOME and PATH)
+  JAVA_HOME     used as $JAVA_HOME/bin/java when RE_USE_JAVA is unset
+  RE_USE_HOME   install root; jars are looked up under $RE_USE_HOME/lib
+
+Exit codes: 0 ok; 2 unknown subcommand; 3 Java missing or older than 21.
+EOF
+}
+
+# ---- locate the java binary -------------------------------------------------
+find_java() {
+    if [ -n "${RE_USE_JAVA:-}" ]; then
+        printf '%s' "$RE_USE_JAVA"
+        return 0
+    fi
+    if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/java" ]; then
+        printf '%s' "${JAVA_HOME}/bin/java"
+        return 0
+    fi
+    # `java` on the PATH
+    if command -v java >/dev/null 2>&1; then
+        command -v java
+        return 0
+    fi
+    return 1
+}
+
+# ---- parse the major version from `java -version` ---------------------------
+# `java -version` prints to stderr lines like:
+#   openjdk version "21.0.2" 2024-01-16
+#   java version "1.8.0_292"
+java_major() {
+    # $1: java binary
+    ver_line=$("$1" -version 2>&1 | head -n 1 || true)
+    # Extract the quoted version string.
+    v=$(printf '%s\n' "$ver_line" | sed -n 's/.*version "\([^"]*\)".*/\1/p')
+    [ -n "$v" ] || return 1
+    case "$v" in
+        1.*)
+            # Old scheme: 1.8.0_x -> major 8
+            printf '%s' "$v" | sed -n 's/^1\.\([0-9][0-9]*\).*/\1/p'
+            ;;
+        *)
+            # New scheme: 21.0.2 -> 21
+            printf '%s' "$v" | sed -n 's/^\([0-9][0-9]*\).*/\1/p'
+            ;;
+    esac
+}
+
+# ---- resolve a jar by name --------------------------------------------------
+find_jar() {
+    # $1: jar file name (e.g. use-lsp.jar)
+    name="$1"
+    if [ -f "$ROOT_DIR/lib/$name" ]; then
+        printf '%s' "$ROOT_DIR/lib/$name"
+        return 0
+    fi
+    if [ -n "${RE_USE_HOME:-}" ] && [ -f "${RE_USE_HOME}/lib/$name" ]; then
+        printf '%s' "${RE_USE_HOME}/lib/$name"
+        return 0
+    fi
+    return 1
+}
+
+# ---- read a value from re-use.properties (lib/ or root) ---------------------
+prop() {
+    # $1: key
+    for f in "$ROOT_DIR/lib/re-use.properties" "$ROOT_DIR/re-use.properties"; do
+        if [ -f "$f" ]; then
+            val=$(sed -n "s/^$1=//p" "$f" | head -n 1)
+            if [ -n "$val" ]; then
+                printf '%s' "$val"
+                return 0
+            fi
+        fi
+    done
+    return 1
+}
+
+# ---- ensure Java >= 21, exit 3 otherwise ------------------------------------
+require_java() {
+    if ! JAVA=$(find_java); then
+        err "re-use: Java 21 or later is required (no java found; set RE_USE_JAVA or JAVA_HOME)"
+        exit 3
+    fi
+    major=$(java_major "$JAVA" || true)
+    if [ -z "$major" ]; then
+        err "re-use: Java 21 or later is required (could not determine version of $JAVA)"
+        exit 3
+    fi
+    if [ "$major" -lt 21 ]; then
+        err "re-use: Java 21 or later is required (found $major at $JAVA)"
+        exit 3
+    fi
+}
+
+run_jar() {
+    # $1: jar name; remaining args passed to the program
+    jar_name="$1"
+    shift
+    require_java
+    if ! JAR=$(find_jar "$jar_name"); then
+        err "re-use: cannot find $jar_name under $ROOT_DIR/lib or \$RE_USE_HOME/lib"
+        exit 3
+    fi
+    # exec so signals reach the JVM and stdout stays clean for protocol frames.
+    exec "$JAVA" -Djava.awt.headless=true -jar "$JAR" "$@"
+}
+
+cmd_version() {
+    v=$(prop version || printf '%s' "unknown")
+    u=$(prop use.version || printf '%s' "unknown")
+    printf 're-use %s (USE %s)\n' "$v" "$u"
+}
+
+# ---- dispatch ---------------------------------------------------------------
+if [ "$#" -eq 0 ]; then
+    usage
+    exit 2
+fi
+
+sub="$1"
+shift
+case "$sub" in
+    lsp)
+        # Accept and ignore a leading --stdio (some clients pass it).
+        if [ "${1:-}" = "--stdio" ]; then
+            shift
+        fi
+        run_jar "use-lsp.jar" "$@"
+        ;;
+    mcp)
+        run_jar "use-mcp-java.jar" "$@"
+        ;;
+    version|--version|-v)
+        cmd_version
+        exit 0
+        ;;
+    help|--help|-h)
+        usage
+        exit 0
+        ;;
+    *)
+        err "re-use: unknown subcommand '$sub'"
+        usage
+        exit 2
+        ;;
+esac

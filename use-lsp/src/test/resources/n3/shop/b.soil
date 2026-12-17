@@ -1,0 +1,4 @@
+-- use-model: shop.use
+!new Pen('p1')
+?p1.total()
+?p1.label()

@@ -1,0 +1,6 @@
+-- use-model: traffic.use
+!new Light('l1')
+!new Light('l2')
+!new Controller('c1')
+!insert (c1, l1) into Controls
+!l1.count := 3

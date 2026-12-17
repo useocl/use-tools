@@ -1,0 +1,31 @@
+-- State-invariant protocol state machine fixture (SM2): the `T` model of
+-- spike-sm/si.use. `set5()` leads from `zero` toward `one` (x = 1) but assigns
+-- 5, so the target state invariant `x = 1` is false after the call and USE
+-- refuses the transition ("Target state invariant result: false"), rolling the
+-- effect back; `set1()` ends in the target invariant and succeeds.
+model StateInvPsm
+
+class T
+  attributes
+    x : Integer init = 0
+  operations
+    set5()
+    begin
+      self.x := 5;
+    end
+    set1()
+    begin
+      self.x := 1;
+    end
+  statemachines
+    psm P
+      states
+        begin0 : initial
+        zero [x = 0]
+        one  [x = 1]
+      transitions
+        begin0 -> zero { create }
+        zero -> one { set5() }
+        zero -> one { set1() }
+    end
+end

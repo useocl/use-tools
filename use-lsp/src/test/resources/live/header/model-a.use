@@ -1,0 +1,10 @@
+-- The model named by the header (header-form attachment test).
+model Items
+
+class Item
+  attributes
+    n : Integer
+end
+
+constraints
+  context Item inv nonNeg: self.n >= 0

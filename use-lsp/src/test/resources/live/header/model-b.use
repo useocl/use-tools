@@ -1,0 +1,8 @@
+-- A second, unrelated model in the same directory, so the sole-sibling rule
+-- cannot resolve and only the `-- use-model:` header picks model-a.use.
+model Other
+
+class Widget
+  attributes
+    label : String
+end

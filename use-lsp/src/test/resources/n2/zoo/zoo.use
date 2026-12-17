@@ -1,0 +1,44 @@
+model Zoo
+
+-- Tierpark: ünï 😀
+enum Diet { herbivore, carnivore }
+
+class Keeper
+attributes
+  name : String
+  salary : Integer
+end
+
+abstract class Animal
+attributes
+  name : String
+  diet : Diet
+operations
+  feed(amount : Integer) : Integer = amount + 1
+  weigh(kg : Integer) : Integer
+    pre heavy: kg > 0
+    post light: result >= 0
+end
+
+class Dog < Animal
+attributes
+  tricks : Integer
+end
+
+class Cat < Animal
+attributes
+  lives : Integer
+end
+
+association Keeps between
+  Keeper[1] role keeper
+  Animal[*] role pets
+end
+
+constraints
+context Animal inv named: self.name <> ''
+context Dog inv dogDiet: self.diet = #carnivore and self.name <> 'Büro😀' and self.tricks >= 0 and self.feed(1) > 0
+context Keeper inv paid: self.salary > 0 and self.pets->forAll(p | p.name <> self.name)
+context Cat inv catsKept: self.keeper.name <> '' and Animal.allInstances()->forAll(a | a.oclIsKindOf(Dog) implies a.oclAsType(Dog).tricks >= 0)
+context Animal::weigh(kg : Integer) : Integer
+  post fed: result = self.feed(kg) - 1

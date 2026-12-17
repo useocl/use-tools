@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usemcp.dev/re-use-settings.schema.json",
+  "title": "re-use language server settings",
+  "description": "Every setting the USE language server (re-use lsp) reads. Clients must generate their configuration from this one schema instead of declaring their own copy. The server reads these from initializationOptions and from workspace/didChangeConfiguration (section \"re-use\"); an out-of-range value is replaced by the default and reported once as a window/logMessage warning.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "live.onSave": {
+      "type": "boolean",
+      "default": true,
+      "description": "Run the live invariant check when a .soil script (or an attached .use model) is saved. When false, saving no longer triggers a live run; the use.runScript command still does."
+    },
+    "live.deadlineMs": {
+      "type": "integer",
+      "default": 5000,
+      "minimum": 500,
+      "maximum": 60000,
+      "description": "Wall-clock budget, in milliseconds, for a single live run before it is abandoned."
+    },
+    "analysis.debounceMs": {
+      "type": "integer",
+      "default": 250,
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "Delay, in milliseconds, before a changed document is re-analysed; a newer change resets the timer."
+    },
+    "analysis.maxDocumentBytes": {
+      "type": "integer",
+      "default": 1048576,
+      "minimum": 1024,
+      "maximum": 16777216,
+      "description": "Largest document, in bytes, that is analysed; a larger document gets one informational diagnostic and is not analysed."
+    },
+    "analysis.timeoutMs": {
+      "type": "integer",
+      "default": 2000,
+      "minimum": 100,
+      "maximum": 60000,
+      "description": "Time budget, in milliseconds, for analysing one document before it is cancelled and reported once as a hint."
+    },
+    "observer.enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Serve the read-only observer feed on a loopback WebSocket so a display plugin (class diagram, state view, invariant board) can watch model, invariant and state changes without an MCP client. Off by default; when false the server opens no socket and LSP/MCP behaviour is byte-identical to a build without the feed."
+    },
+    "observer.port": {
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "TCP port for the observer feed WebSocket, bound to 127.0.0.1 only. 0 means an ephemeral port chosen by the OS; the chosen port is reported once as a window/logMessage. Ignored when observer.enabled is false."
+    },
+    "observer.maxMessageBytes": {
+      "type": "integer",
+      "default": 262144,
+      "minimum": 1024,
+      "maximum": 16777216,
+      "description": "Largest single WebSocket message, in bytes, the observer feed will send or accept. An inbound frame larger than this closes the offending connection; the host is never blocked by it."
+    }
+  }
+}

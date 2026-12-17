@@ -1,0 +1,9 @@
+model Smoke
+
+class Item
+attributes
+  n : Integer
+end
+
+constraints
+context Item inv nonNeg: self.n >= 0

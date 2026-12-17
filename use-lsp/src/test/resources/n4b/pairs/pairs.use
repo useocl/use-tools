@@ -1,0 +1,17 @@
+-- N4b fixture (authored): an operation with a multi-line signature and an
+-- existing pre/post pair named like the invariant. N4b offers no pre/post
+-- conversion in either direction.
+model Pairs
+
+class Acc
+  attributes
+    bal : Integer
+  operations
+    deposit(amount : Integer,
+            note : String)
+      pre nonNegPre: self.bal >= 0
+      post nonNegPost: self.bal >= 0
+    withdraw(amount : Integer) begin self.bal := self.bal - amount end
+  constraints
+    inv nonNeg: self.bal >= 0
+end

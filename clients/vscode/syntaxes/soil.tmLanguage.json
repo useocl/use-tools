@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SOIL",
+  "scopeName": "source.soil",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#keywords" },
+    { "include": "#operators" },
+    { "include": "#strings" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-dash.soil",
+          "match": "--.*$"
+        },
+        {
+          "name": "comment.block.soil",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.soil",
+          "match": "\\b(new|create|destroy|delete|insert|into|from|set|for|in|do|if|then|else|end|declare|openter|opexit)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.soil",
+      "match": "(!|:=|->|::)"
+    },
+    "strings": {
+      "name": "string.quoted.single.soil",
+      "begin": "'",
+      "end": "'"
+    }
+  }
+}

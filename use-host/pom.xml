@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.usemcp</groupId>
+    <artifactId>use-mcp-parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>use-host</artifactId>
+  <packaging>jar</packaging>
+  <name>use-host</name>
+  <description>Reusable in-process host for USE (package dev.usemcp.host); no MCP or LSP dependency, so both the MCP server and the LSP can embed it</description>
+
+  <!-- USE core, its six libraries and JUnit only. No MCP, no LSP: see java/NOTES.md
+       (dependency:tree) for exactly what this module pulls in. Versions come from the parent. -->
+  <dependencies>
+    <dependency>
+      <groupId>org.tzi.use</groupId>
+      <artifactId>use-core</artifactId>
+    </dependency>
+    <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId></dependency>
+    <dependency><groupId>org.antlr</groupId><artifactId>antlr-runtime</artifactId></dependency>
+    <dependency><groupId>jline</groupId><artifactId>jline</artifactId></dependency>
+    <dependency><groupId>com.googlecode.combinatoricslib</groupId><artifactId>combinatoricslib</artifactId></dependency>
+    <dependency><groupId>com.ximpleware</groupId><artifactId>vtd-xml</artifactId></dependency>
+    <dependency><groupId>org.eclipse.jdt</groupId><artifactId>org.eclipse.jdt.annotation</artifactId></dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
